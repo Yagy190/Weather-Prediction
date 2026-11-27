@@ -1,8 +1,8 @@
 """
 ╔══════════════════════════════════════════════════════════════════════╗
-║          WEATHER FORECASTING USING MACHINE LEARNING                 ║
-║          Datasets : Europe 18-City CSV (65k+ rows) &                ║
-║                     All-India 26-City SQLite DB (~199k rows)        ║
+║          WEATHER FORECASTING USING MACHINE LEARNING                  ║
+║          Datasets : Europe 18-City CSV (65k+ rows) &                 ║
+║                     All-India 26-City SQLite DB (~199k rows)         ║
 ╚══════════════════════════════════════════════════════════════════════╝
 """
 
@@ -108,9 +108,9 @@ def section(title: str):
     print(f"{'─' * 64}{RS}")
 
 
-def ok(msg):   print(f"  {G}✅  {msg}{RS}")
-def warn(msg): print(f"  {Y}⚠️   {msg}{RS}")
-def err(msg):  print(f"  {R}❌  {msg}{RS}")
+def ok(msg):   print(f"  {G}  {msg}{RS}")
+def warn(msg): print(f"  {Y}   {msg}{RS}")
+def err(msg):  print(f"  {R}  {msg}{RS}")
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -178,7 +178,7 @@ def load_india_db(region: str | None = None, city: str | None = None) -> pd.Data
 
 def choose_dataset() -> tuple[str, pd.DataFrame]:
     """Prompt user to choose between All-India SQLite DB and Europe Multi-City CSV."""
-    section("🗄️  Select Weather Database")
+    section("  Select Weather Database")
     india_ready = INDIA_DB_PATH.exists()
     india_tag = f"{G}(Ready){RS}" if india_ready else f"{R}(Run build_india_db.py){RS}"
 
@@ -200,19 +200,19 @@ def choose_dataset() -> tuple[str, pd.DataFrame]:
 # ─────────────────────────────────────────────────────────────────────────────
 def data_summary(df: pd.DataFrame, profile_key: str):
     profile = DATASET_PROFILES[profile_key]
-    section(f"📊 Dataset Overview — {profile['name']}")
+    section(f" Dataset Overview — {profile['name']}")
     print(f"  {'Total Records':<32} {len(df):,}")
     print(f"  {'Cities Covered':<32} {df['city'].nunique()}")
     print(f"  {'Regions Covered':<32} {', '.join(sorted(df['region'].unique()))}")
 
-    section("📈 Feature Statistics")
+    section(" Feature Statistics")
     stats = df[FEATURES + [TARGET]].describe().round(3)
     stats.index = [i.upper() for i in stats.index]
     print(stats.to_string())
 
 
 def city_summary(df: pd.DataFrame):
-    section("🏙️  City-Wise Average Temperature & Records")
+    section("  City-Wise Average Temperature & Records")
     grouped = (
         df.groupby(["region", "city"])[TARGET]
         .agg(["count", "mean", "min", "max"])
@@ -230,7 +230,7 @@ def city_summary(df: pd.DataFrame):
 
 
 def monthly_averages(df: pd.DataFrame):
-    section("📅 Monthly Average Temperature")
+    section(" Monthly Average Temperature")
     months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
               "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     grouped = df.groupby("month")[TARGET].mean().round(2)
@@ -270,7 +270,7 @@ def build_models() -> dict[str, Pipeline]:
 
 
 def train_all(X_train, y_train) -> dict[str, Pipeline]:
-    section(f"⚙️  Training Models on {len(X_train):,} Samples")
+    section(f"  Training Models on {len(X_train):,} Samples")
     trained = {}
     for name, pipe in build_models().items():
         pipe.fit(X_train, y_train)
@@ -280,7 +280,7 @@ def train_all(X_train, y_train) -> dict[str, Pipeline]:
 
 
 def evaluate_all(models: dict[str, Pipeline], X_test, y_test):
-    section(f"🏆 Model Performance Comparison ({len(X_test):,} Test Samples)")
+    section(f" Model Performance Comparison ({len(X_test):,} Test Samples)")
     results = {}
 
     for name, model in models.items():
@@ -319,7 +319,7 @@ def evaluate_all(models: dict[str, Pipeline], X_test, y_test):
 #  FEATURE IMPORTANCE
 # ─────────────────────────────────────────────────────────────────────────────
 def show_feature_importance(model: Pipeline, model_name: str, profile_key: str):
-    section(f"🔬 Feature Importance — {model_name}")
+    section(f" Feature Importance — {model_name}")
     labels = DATASET_PROFILES[profile_key]["labels"]
     reg = model.named_steps.get("reg", model)
 
@@ -351,11 +351,11 @@ def _temp_color(temp: float) -> str:
 
 
 def classify_temp(temp: float) -> str:
-    if   temp < 0:   return f"{Fore.CYAN}❄️   Freezing  (<0°C){RS}"
-    elif temp < 10:  return f"{Fore.BLUE}🧥  Cold       (0-10°C){RS}"
-    elif temp < 20:  return f"{Fore.YELLOW}🌤  Mild       (10-20°C){RS}"
-    elif temp < 30:  return f"{Fore.GREEN}☀️   Warm       (20-30°C){RS}"
-    else:            return f"{Fore.RED}🔥  Hot        (>30°C){RS}"
+    if   temp < 0:   return f"{Fore.CYAN}  Freezing  (<0°C){RS}"
+    elif temp < 10:  return f"{Fore.BLUE}  Cold       (0-10°C){RS}"
+    elif temp < 20:  return f"{Fore.YELLOW}  Mild       (10-20°C){RS}"
+    elif temp < 30:  return f"{Fore.GREEN}   Warm       (20-30°C){RS}"
+    else:            return f"{Fore.RED}  Hot        (>30°C){RS}"
 
 
 def classify_rain(precipitation: float, humidity: float, profile_key: str) -> str:
@@ -368,17 +368,17 @@ def classify_rain(precipitation: float, humidity: float, profile_key: str) -> st
     if humidity > h_mod:       score += 1
     if humidity > h_high:      score += 1
 
-    if   score >= 3: return f"{Fore.BLUE}🌧️   High Rain Risk{RS}"
-    elif score >= 1: return f"{Fore.YELLOW}🌦️   Moderate Rain Risk{RS}"
-    else:            return f"{Fore.GREEN}🌤  Low Rain Risk{RS}"
+    if   score >= 3: return f"{Fore.BLUE}   High Rain Risk{RS}"
+    elif score >= 1: return f"{Fore.YELLOW}   Moderate Rain Risk{RS}"
+    else:            return f"{Fore.GREEN}  Low Rain Risk{RS}"
 
 
 def classify_wind(wind: float) -> str:
-    if   wind < 1:   return f"{Fore.GREEN}🍃  Calm{RS}"
-    elif wind < 5:   return f"{Fore.YELLOW}💨  Light Breeze{RS}"
-    elif wind < 10:  return f"{Fore.YELLOW}🌬️   Moderate Wind{RS}"
-    elif wind < 20:  return f"{Fore.RED}💨  Strong Wind{RS}"
-    else:            return f"{Fore.RED}🌀  Very Strong Wind{RS}"
+    if   wind < 1:   return f"{Fore.GREEN} Calm{RS}"
+    elif wind < 5:   return f"{Fore.YELLOW}  Light Breeze{RS}"
+    elif wind < 10:  return f"{Fore.YELLOW}   Moderate Wind{RS}"
+    elif wind < 20:  return f"{Fore.RED} Strong Wind{RS}"
+    else:            return f"{Fore.RED}  Very Strong Wind{RS}"
 
 
 def ask_float(prompt: str, default: float) -> float:
@@ -404,15 +404,15 @@ def predict_single(model: Pipeline, profile_key: str):
 
     _, hum, _, wind, _, precip = values
     print(f"\n  {BD}{'─' * 48}{RS}")
-    print(f"  🌡️   Predicted Temperature  : {BD}{temp:+.2f} °C{RS}")
-    print(f"  🏷️   Condition              : {classify_temp(temp)}")
-    print(f"  ☔   Rain Risk              : {classify_rain(precip, hum, profile_key)}")
-    print(f"  💨   Wind Condition         : {classify_wind(wind)}")
+    print(f"     Predicted Temperature  : {BD}{temp:+.2f} °C{RS}")
+    print(f"     Condition              : {classify_temp(temp)}")
+    print(f"     Rain Risk              : {classify_rain(precip, hum, profile_key)}")
+    print(f"    Wind Condition         : {classify_wind(wind)}")
     print(f"  {BD}{'─' * 48}{RS}\n")
 
 
 def predict_batch(model: Pipeline, profile_key: str):
-    section("📋 Batch Prediction")
+    section(" Batch Prediction")
     print(f"  {Y}Enter 6 values: month, humidity, pressure, wind_speed, radiation, precipitation{RS}")
     print(f"  Example ({profile_key}) → {', '.join(str(x) for x in DATASET_PROFILES[profile_key]['defaults'])}")
     print(f"  Type {BD}'done'{RS} when finished.\n")
@@ -453,7 +453,7 @@ def predict_batch(model: Pipeline, profile_key: str):
 
 
 def compare_actual_vs_predicted(model: Pipeline, X_test, y_test, n: int = 15):
-    section(f"🔍 Actual vs Predicted (first {n} test samples)")
+    section(f" Actual vs Predicted (first {n} test samples)")
     preds = model.predict(X_test.iloc[:n])
     actual = y_test.values[:n]
     errors = preds - actual
@@ -463,7 +463,7 @@ def compare_actual_vs_predicted(model: Pipeline, X_test, y_test, n: int = 15):
     for i, (act, pred, err_) in enumerate(zip(actual, preds, errors), 1):
         ok_ = abs(err_) <= 2.5
         color = G if ok_ else R
-        verdict = "✅" if ok_ else "⚠️ "
+        verdict = "Correct" if ok_ else "Oops!! "
         print(
             f"  {i:<5} {act:>10.2f}°C  {color}{pred:>10.2f}°C{RS}"
             f"  {color}{err_:>+7.2f}{RS}  {verdict}"
@@ -519,21 +519,21 @@ def run_pipeline_for_dataset(profile_key: str, df: pd.DataFrame):
 def menu(models: dict, best_model: Pipeline, best_name: str,
          profile_key: str, df: pd.DataFrame, X_test, y_test):
     while True:
-        section("📋 Main Menu")
+        section(" Main Menu")
         print(f"  Active Dataset → {C}{BD}{DATASET_PROFILES[profile_key]['name']}{RS}")
         print(f"  Current Model  → {G}{BD}{best_name}{RS}\n")
-        print(f"  {BD} 1.{RS}  🔮  Predict single temperature")
-        print(f"  {BD} 2.{RS}  📋  Batch prediction (multiple rows)")
-        print(f"  {BD} 3.{RS}  🔬  Feature importance / coefficients")
-        print(f"  {BD} 4.{RS}  📊  Dataset summary & statistics")
-        print(f"  {BD} 5.{RS}  🏙️   City-wise temperature breakdown")
-        print(f"  {BD} 6.{RS}  📅  Monthly average temperatures")
-        print(f"  {BD} 7.{RS}  🔍  Actual vs Predicted comparison")
-        print(f"  {BD} 8.{RS}  🔄  Switch active model")
-        print(f"  {BD} 9.{RS}  🗄️   Switch dataset (All-India DB / Europe CSV)")
-        print(f"  {BD}10.{RS}  💾  Save current model to disk")
-        print(f"  {BD}11.{RS}  📂  Reload saved model from disk")
-        print(f"  {BD} 0.{RS}  👋  Exit")
+        print(f"  {BD} 1.{RS}    Predict single temperature")
+        print(f"  {BD} 2.{RS}    Batch prediction (multiple rows)")
+        print(f"  {BD} 3.{RS}    Feature importance / coefficients")
+        print(f"  {BD} 4.{RS}    Dataset summary & statistics")
+        print(f"  {BD} 5.{RS}    City-wise temperature breakdown")
+        print(f"  {BD} 6.{RS}    Monthly average temperatures")
+        print(f"  {BD} 7.{RS}    Actual vs Predicted comparison")
+        print(f"  {BD} 8.{RS}    Switch active model")
+        print(f"  {BD} 9.{RS}     Switch dataset (All-India DB / Europe CSV)")
+        print(f"  {BD}10.{RS}    Save current model to disk")
+        print(f"  {BD}11.{RS}    Reload saved model from disk")
+        print(f"  {BD} 0.{RS}    Exit")
 
         choice = input(f"\n  {C}Choose (0–11): {RS}").strip()
 
@@ -546,7 +546,7 @@ def menu(models: dict, best_model: Pipeline, best_name: str,
         elif choice == "7": compare_actual_vs_predicted(best_model, X_test, y_test)
         elif choice == "8":
             names = list(models.keys())
-            section("🔄 Switch Model")
+            section(" Switch Model")
             for i, n in enumerate(names, 1):
                 mark = f"{G}★ " if n == best_name else "  "
                 print(f"  {mark}{i}. {n}{RS}")
@@ -573,7 +573,7 @@ def menu(models: dict, best_model: Pipeline, best_name: str,
             else:
                 warn("No saved model found on disk.")
         elif choice == "0":
-            print(f"\n  {C}{BD}👋 Goodbye! Clear skies ahead.{RS}\n")
+            print(f"\n  {C}{BD} Goodbye! Clear skies ahead.{RS}\n")
             break
         else:
             warn("Invalid option — enter a number between 0 and 11.")
