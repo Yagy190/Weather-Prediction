@@ -273,22 +273,6 @@ The metrics used depend on the type of target.
 
 ---
 
-## Results
-
-Add your final results here after running the project.
-
-| Model | Accuracy / R-squared | Notes |
-|---|---|---|
-| Model used in `wether.py` | (add value) | (add notes) |
-
-You can also add plots, for example a confusion matrix or a predicted-versus-actual temperature chart, by saving them with `plt.savefig("results.png")` and embedding them:
-
-```markdown
-![Results](results.png)
-```
-
----
-
 ## Applications
 
 - Short-term local weather forecasting
@@ -297,15 +281,6 @@ You can also add plots, for example a confusion matrix or a predicted-versus-act
 - Outdoor event and picnic planning
 - Energy demand and solar power estimation
 - Educational use for learning time-series and classification techniques
-
----
-
-## Limitations
-
-- Predictions depend entirely on the quality and coverage of the historical data.
-- The dataset covers a limited period and set of locations, so the model may not generalise to other regions or to climate change trends.
-- Weather is a chaotic system, so accuracy drops as the forecast horizon increases.
-- A simple model cannot match physics-based numerical weather prediction systems.
 
 ---
 
